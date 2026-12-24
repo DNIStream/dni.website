@@ -160,3 +160,18 @@ test("never fetches when offline", async () => {
   assert.equal(called, false);
   assert.equal(result.source, "snapshot");
 });
+
+test("reads attributes in either quote style, across lines, with angle brackets and the other quote inside", () => {
+  const xml = channel([
+    item(`<title>T</title><link>https://host.example/a</link><pubDate>Mon, 01 Aug 2022 00:00:00 +0000</pubDate>
+<enclosure
+	url='https://cdn.example/a.mp3?t="x"&amp;gt=>1'
+	type = "audio/mp4; note='a > b'"	length="42" />`),
+  ]);
+  const [e] = parseFeed(xml);
+  assert.deepEqual(e.audio, {
+    url: 'https://cdn.example/a.mp3?t="x"&gt=>1',
+    type: "audio/mp4; note='a > b'",
+    length: 42,
+  });
+});
