@@ -16,7 +16,7 @@ ARG FEED_OFFLINE=0
 RUN SITE_URL="$SITE_URL" PLAUSIBLE_DOMAIN="$PLAUSIBLE_DOMAIN" FEED_OFFLINE="$FEED_OFFLINE" npm run build \
   && chmod -R a+rX dist
 
-FROM alpine:3.24 AS site
+FROM alpine:3.25 AS site
 RUN apk add --no-cache nginx \
   && rm -rf /etc/nginx/http.d /usr/share/nginx/html /var/lib/nginx/html
 # Explicit modes: the image must not depend on the permissions of the checkout it was built from.
