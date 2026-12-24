@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { minify } from "html-minifier-terser";
+import { siteUrl } from "./lib/site-url.js";
 
 const ICON_DIR = "site/_includes/icons";
 const BRAND_DIR = "node_modules/simple-icons/icons";
@@ -42,7 +43,7 @@ export default function (eleventyConfig) {
   });
 
   eleventyConfig.addGlobalData("env", {
-    siteUrl: (process.env.SITE_URL || "http://localhost:8080").replace(/\/+$/, ""),
+    siteUrl: siteUrl(process.env),
     plausibleDomain: process.env.PLAUSIBLE_DOMAIN || "",
     version: readFileSync("VERSION", "utf8").trim(),
   });

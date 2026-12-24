@@ -50,13 +50,28 @@ test("the web manifest is valid JSON with the site's icons", () => {
   assert.ok(manifest.icons.length >= 2);
 });
 
+test("a production build with a localhost address fails", () => {
+  const out = mkdtempSync(join(tmpdir(), "dni-localhost-"));
+  try {
+    const run = spawnSync(process.execPath, ["node_modules/@11ty/eleventy/cmd.cjs", `--output=${out}`, "--quiet"], {
+      env: { ...process.env, FEED_OFFLINE: "1", SITE_URL: "https://localhost:8080", PLAUSIBLE_DOMAIN: "example.com" },
+      encoding: "utf8",
+    });
+    assert.notEqual(run.status, 0);
+    assert.match(run.stdout + run.stderr, /SITE_URL.*local/);
+    assert.deepEqual(readdirSync(out), []);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
 test("analytics is emitted only when a domain is set at build time", () => {
   for (const p of pages) assert.doesNotMatch(p.html, /\/stats\/js\//, `${p.url} has analytics without a domain`);
 
   const out = mkdtempSync(join(tmpdir(), "dni-plausible-"));
   try {
     const run = spawnSync(process.execPath, ["node_modules/@11ty/eleventy/cmd.cjs", `--output=${out}`, "--quiet"], {
-      env: { ...process.env, FEED_OFFLINE: "1", PLAUSIBLE_DOMAIN: "example.com" },
+      env: { ...process.env, FEED_OFFLINE: "1", SITE_URL: "https://example.com", PLAUSIBLE_DOMAIN: "example.com" },
       encoding: "utf8",
     });
     assert.equal(run.status, 0, run.stderr);
