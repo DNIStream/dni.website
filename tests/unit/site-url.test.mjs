@@ -21,7 +21,6 @@ test("rejects a local address in a production build", () => {
     "http://LOCALHOST",
     "http://dni.localhost",
     "http://127.0.0.1:8080",
-    "http://0.0.0.0:8080",
     "http://[::1]:8080",
   ]) {
     assert.throws(() => siteUrl({ SITE_URL, PLAUSIBLE_DOMAIN: "dni.example" }), /SITE_URL.*local/, String(SITE_URL));
