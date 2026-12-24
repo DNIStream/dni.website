@@ -86,7 +86,7 @@ npm run feed:refresh       # never replaces the snapshot with a feed holding few
 
 A release is an annotated `vX.Y.Z` tag on `master`, matching `VERSION`. `compose.production.yaml`
 describes the production image; `.env.example` lists the two build settings it needs, `SITE_URL`
-and `PLAUSIBLE_DOMAIN`.
+and `PLAUSIBLE_DOMAIN`. A production build fails if `SITE_URL` is a localhost address.
 
 ```sh
 git tag -a v3.0.0 -m "Release v3.0.0"
