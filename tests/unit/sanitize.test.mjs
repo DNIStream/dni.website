@@ -78,3 +78,29 @@ test("never lets markup hidden behind a CDATA marker through", () => {
   assert.match(out, /^<p>a<\/p>/);
   assert.match(out, /<p>b<\/p>$/);
 });
+
+test("removes script links hidden behind HTML comments, nested ones included", () => {
+  for (const href of [
+    "java<!---->script:alert(1)",
+    "java<!-- x --><!-- y -->script:alert(1)",
+    "java<!<!---->---->script:alert(1)",
+  ]) {
+    assert.equal(sanitizeNotes(`<a href="${href}">j</a>`), "<a>j</a>", href);
+  }
+});
+
+test("allows link schemes in any letter case", () => {
+  assert.equal(
+    sanitizeNotes('<a href="HTTPS://a.example/x">h</a><a href="MAILTO:x@example.com">m</a>'),
+    '<a href="HTTPS://a.example/x" rel="noopener noreferrer">h</a><a href="MAILTO:x@example.com">m</a>',
+  );
+  assert.equal(sanitizeNotes('<a href="JavaScript:alert(1)">j</a>'), "<a>j</a>");
+});
+
+test("keeps the text of deeply nested notes and closes every element", () => {
+  const depth = 200;
+  assert.equal(
+    sanitizeNotes("<blockquote>".repeat(depth) + "deep" + "</blockquote>".repeat(depth) + "<p>after</p>"),
+    "<blockquote>".repeat(depth) + "deep" + "</blockquote>".repeat(depth) + "<p>after</p>",
+  );
+});
